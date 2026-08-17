@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elakia Mantharachalam — ML &amp; Data Engineer</title>
+<meta name="description" content="Portfolio of Elakia Mantharachalam — MSc AI, neural signal decoding, applied ML and data engineering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0f1c;
+    --panel:#111a2c;
+    --panel-alt:#16213a;
+    --line:#243252;
+    --amber:#f2a65a;
+    --amber-dim:#c98444;
+    --steel:#6e9cc4;
+    --steel-dim:#4d729a;
+    --text:#e9eef6;
+    --text-dim:#95a1ba;
+    --text-faint:#5c6788;
+    --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+  }
+
+  /* background grid texture */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:56px 56px;
+    opacity:0.12;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  a{color:inherit;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 32px;}
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(10,15,28,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1080px; margin:0 auto; padding:18px 32px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{
+    font-family:var(--mono); font-weight:700; font-size:15px;
+    letter-spacing:0.02em; color:var(--text); text-decoration:none;
+    display:flex; align-items:center; gap:10px;
+  }
+  .brand .dot{width:8px; height:8px; border-radius:50%; background:var(--amber); box-shadow:0 0 8px var(--amber);}
+  nav.links{display:flex; gap:28px; font-size:14px;}
+  nav.links a{text-decoration:none; color:var(--text-dim); font-weight:500; transition:color .2s;}
+  nav.links a:hover{color:var(--amber);}
+  .nav-cta{
+    font-family:var(--mono); font-size:13px; font-weight:600;
+    border:1px solid var(--steel-dim); color:var(--steel);
+    padding:8px 16px; border-radius:4px; text-decoration:none;
+    transition:all .2s; white-space:nowrap;
+  }
+  .nav-cta:hover{background:var(--steel); color:var(--bg); border-color:var(--steel);}
+  .nav-toggle{display:none;}
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative; z-index:1; padding:96px 0 64px; overflow:hidden;}
+  .eyebrow{
+    font-family:var(--mono); font-size:13px; color:var(--amber);
+    letter-spacing:0.12em; text-transform:uppercase; margin:0 0 20px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:""; width:24px; height:1px; background:var(--amber);}
+  h1.headline{
+    font-family:var(--mono); font-weight:800; letter-spacing:-0.01em;
+    font-size:clamp(34px,6vw,60px); line-height:1.08; margin:0 0 22px; color:var(--text);
+  }
+  h1.headline .accent{color:var(--amber);}
+  .hero-sub{
+    font-size:18px; color:var(--text-dim); max-width:600px; margin:0 0 36px;
+  }
+  .hero-sub strong{color:var(--text); font-weight:600;}
+
+  .hero-cta{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:64px;}
+  .btn{
+    font-family:var(--mono); font-size:14px; font-weight:600;
+    padding:13px 24px; border-radius:4px; text-decoration:none;
+    display:inline-flex; align-items:center; gap:8px; transition:all .2s;
+  }
+  .btn-primary{background:var(--amber); color:#1a1206; border:1px solid var(--amber);}
+  .btn-primary:hover{background:#ffb974; transform:translateY(-1px);}
+  .btn-ghost{border:1px solid var(--line); color:var(--text);}
+  .btn-ghost:hover{border-color:var(--steel); color:var(--steel);}
+
+  /* waveform */
+  .scope{
+    position:relative; border:1px solid var(--line); border-radius:8px;
+    background:linear-gradient(180deg, var(--panel), var(--bg));
+    padding:0; overflow:hidden;
+  }
+  .scope-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 18px; border-bottom:1px solid var(--line);
+    font-family:var(--mono); font-size:12px; color:var(--text-faint);
+  }
+  .scope-head .rec{display:flex; align-items:center; gap:6px; color:var(--amber-dim);}
+  .scope-head .rec .pulse{width:6px; height:6px; border-radius:50%; background:var(--amber); animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.25;}}
+  svg.wave{display:block; width:100%; height:auto;}
+  .wave-noisy{fill:none; stroke:var(--steel-dim); stroke-width:1.5; opacity:0.55;}
+  .wave-clean{
+    fill:none; stroke:var(--amber); stroke-width:2.25;
+    stroke-dasharray:1400; stroke-dashoffset:1400;
+    animation:draw 2.6s ease-out forwards 0.3s;
+    filter:drop-shadow(0 0 6px rgba(242,166,90,0.45));
+  }
+  @keyframes draw{to{stroke-dashoffset:0;}}
+
+  .readout{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--line);
+  }
+  .readout div{
+    padding:16px 18px; border-right:1px solid var(--line);
+  }
+  .readout div:last-child{border-right:none;}
+  .readout .num{font-family:var(--mono); font-weight:700; font-size:22px; color:var(--text);}
+  .readout .lbl{font-family:var(--mono); font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.06em; margin-top:4px;}
+
+  @media (prefers-reduced-motion: reduce){
+    .wave-clean{animation:none; stroke-dashoffset:0;}
+    .scope-head .pulse{animation:none;}
+  }
+
+  /* ---------- SECTION SHELL ---------- */
+  section{position:relative; z-index:1; padding:88px 0;}
+  section.alt{background:rgba(17,26,44,0.4); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .section-head{margin-bottom:48px;}
+  .tick-label{
+    font-family:var(--mono); font-size:13px; color:var(--steel);
+    text-transform:uppercase; letter-spacing:0.1em; margin:0 0 12px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .tick-label .n{color:var(--text-faint);}
+  h2.section-title{
+    font-family:var(--mono); font-size:clamp(24px,3.4vw,34px); font-weight:700;
+    margin:0; color:var(--text); letter-spacing:-0.01em;
+  }
+  .section-desc{color:var(--text-dim); max-width:620px; margin:14px 0 0; font-size:15.5px;}
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:56px; align-items:start;}
+  .about-grid p{color:var(--text-dim); font-size:16px; margin:0 0 18px;}
+  .about-grid p strong{color:var(--text); font-weight:600;}
+  .facts{display:flex; flex-direction:column; gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+  .facts .fact{padding:16px 20px; border-bottom:1px solid var(--line); background:var(--panel);}
+  .facts .fact:last-child{border-bottom:none;}
+  .facts .fact .k{font-family:var(--mono); font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.08em;}
+  .facts .fact .v{font-size:14.5px; color:var(--text); margin-top:4px;}
+
+  /* ---------- WORK ---------- */
+  .flagship{
+    display:grid; grid-template-columns:1fr 1.1fr; gap:0;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;
+    background:var(--panel); margin-bottom:28px;
+  }
+  .flagship-visual{
+    background:linear-gradient(160deg, #101c30, #0a0f1c);
+    padding:32px; display:flex; flex-direction:column; justify-content:center;
+    border-right:1px solid var(--line);
+  }
+  .flagship-body{padding:36px 40px;}
+  .flag-tag{
+    font-family:var(--mono); font-size:11px; color:var(--amber);
+    text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px; display:block;
+  }
+  .flagship h3{font-family:var(--mono); font-size:24px; margin:0 0 6px; color:var(--text);}
+  .flagship .sub{color:var(--text-dim); font-size:14px; margin-bottom:18px;}
+  .flagship p.desc{color:var(--text-dim); font-size:15px; margin:0 0 22px;}
+  .metric-row{display:flex; gap:28px; margin-bottom:8px; flex-wrap:wrap;}
+  .metric-row .m .num{font-family:var(--mono); font-weight:700; font-size:26px; color:var(--amber);}
+  .metric-row .m .lbl{font-family:var(--mono); font-size:11px; color:var(--text-faint); text-transform:uppercase; margin-top:2px;}
+  .tag-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px;}
+  .tag{
+    font-family:var(--mono); font-size:11.5px; color:var(--steel);
+    border:1px solid var(--steel-dim); padding:5px 10px; border-radius:20px;
+  }
+
+  .grid-cards{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  .card{
+    border:1px solid var(--line); border-radius:8px; background:var(--panel);
+    padding:24px; display:flex; flex-direction:column; transition:border-color .2s, transform .2s;
+  }
+  .card:hover{border-color:var(--steel-dim); transform:translateY(-2px);}
+  .card .card-tag{font-family:var(--mono); font-size:10.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px;}
+  .card h4{font-family:var(--mono); font-size:16.5px; margin:0 0 8px; color:var(--text);}
+  .card p{font-size:13.8px; color:var(--text-dim); margin:0 0 16px; flex-grow:1;}
+  .card .tag-row{margin-top:0;}
+  .card .tag{font-size:10.5px; padding:4px 9px;}
+
+  /* ---------- EXPERIENCE TIMELINE ---------- */
+  .timeline{position:relative; padding-left:32px;}
+  .timeline::before{
+    content:""; position:absolute; left:5px; top:6px; bottom:6px; width:2px;
+    background:linear-gradient(var(--amber), var(--steel-dim), transparent);
+  }
+  .t-item{position:relative; padding-bottom:40px;}
+  .t-item:last-child{padding-bottom:0;}
+  .t-item::before{
+    content:""; position:absolute; left:-32px; top:4px; width:12px; height:12px;
+    border-radius:50%; background:var(--bg); border:2px solid var(--amber);
+  }
+  .t-role{font-family:var(--mono); font-weight:700; font-size:16px; color:var(--text);}
+  .t-org{color:var(--steel); font-size:14px; margin-top:2px; font-weight:500;}
+  .t-date{font-family:var(--mono); font-size:12px; color:var(--text-faint); margin-top:4px; text-transform:uppercase; letter-spacing:0.05em;}
+  .t-desc{color:var(--text-dim); font-size:14.5px; margin-top:10px; max-width:560px;}
+
+  /* ---------- SKILLS ---------- */
+  .skill-groups{display:grid; grid-template-columns:repeat(4,1fr); gap:24px;}
+  .skill-group .sg-title{font-family:var(--mono); font-size:12px; color:var(--amber); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px;}
+  .skill-group ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px;}
+  .skill-group li{font-size:14px; color:var(--text-dim); padding-left:16px; position:relative;}
+  .skill-group li::before{content:"›"; position:absolute; left:0; color:var(--steel);}
+
+  /* ---------- PUBLICATIONS ---------- */
+  .pub{
+    border:1px solid var(--line); border-radius:8px; padding:22px 26px; background:var(--panel);
+    margin-bottom:16px; display:flex; justify-content:space-between; gap:24px; align-items:flex-start; flex-wrap:wrap;
+  }
+  .pub .pub-title{font-family:var(--mono); font-size:15.5px; color:var(--text); margin:0 0 6px;}
+  .pub .pub-venue{font-size:13px; color:var(--text-dim);}
+  .pub .pub-badge{
+    font-family:var(--mono); font-size:11px; color:var(--amber);
+    border:1px solid var(--amber-dim); padding:5px 11px; border-radius:4px; white-space:nowrap;
+  }
+
+  /* ---------- CONTACT / FOOTER ---------- */
+  .contact-box{
+    border:1px solid var(--line); border-radius:10px; background:var(--panel);
+    padding:52px; text-align:center;
+  }
+  .contact-box h2{font-family:var(--mono); font-size:clamp(24px,3.6vw,32px); margin:0 0 14px;}
+  .contact-box p{color:var(--text-dim); font-size:15.5px; max-width:480px; margin:0 auto 28px;}
+  .contact-links{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+
+  footer{padding:36px 0; text-align:center; font-family:var(--mono); font-size:12px; color:var(--text-faint); position:relative; z-index:1;}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:860px){
+    nav.links{display:none;}
+    .about-grid{grid-template-columns:1fr;}
+    .flagship{grid-template-columns:1fr;}
+    .flagship-visual{border-right:none; border-bottom:1px solid var(--line);}
+    .grid-cards{grid-template-columns:1fr 1fr;}
+    .skill-groups{grid-template-columns:1fr 1fr;}
+    .readout{grid-template-columns:repeat(2,1fr);}
+    .readout div:nth-child(2){border-right:none;}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 20px;}
+    .nav-inner{padding:16px 20px;}
+    .grid-cards{grid-template-columns:1fr;}
+    .skill-groups{grid-template-columns:1fr;}
+    .readout{grid-template-columns:1fr 1fr;}
+    .contact-box{padding:32px 22px;}
+    .flagship-body{padding:26px 24px;}
+  }
+
+  :focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand"><span class="dot"></span>ELAKIA.M</a>
+    <nav class="links">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#publications">Publications</a>
+    </nav>
+    <a class="nav-cta" href="mailto:vmelakia@gmail.com">Get in touch</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Signal → Structure → Decision</p>
+      <h1 class="headline">Turning messy real-world<br>signals into <span class="accent">decisions.</span></h1>
+      <p class="hero-sub">I'm <strong>Elakia Mantharachalam</strong>, an MSc Computer Science with AI graduate (Distinction, University of Nottingham) working across <strong>machine learning research, data engineering, and full-stack development</strong> — most recently decoding neural signals into speech for a locked-in ALS patient.</p>
+      <div class="hero-cta">
+        <a href="#work" class="btn btn-primary">View my work</a>
+        <a href="mailto:vmelakia@gmail.com" class="btn btn-ghost">vmelakia@gmail.com</a>
+      </div>
+
+      <div class="scope">
+        <div class="scope-head">
+          <span>LISA — intracortical neural speech decoder / T15 ALS dataset</span>
+          <span class="rec"><span class="pulse"></span>DECODED</span>
+        </div>
+        <svg class="wave" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true">
+          <path class="wave-noisy" d="M0,90 L20,60 L40,120 L60,70 L80,110 L100,50 L120,130 L140,80 L160,100 L180,40 L200,140 L220,90 L240,60 L260,120 L280,70 L300,110 L320,50 L340,130 L360,80 L380,100 L400,40 L420,140 L440,90 L460,60 L480,120 L500,70 L520,110 L540,50 L560,130 L580,80 L600,100 L620,40 L640,140 L660,90 L680,60 L700,120 L720,70 L740,110 L760,50 L780,130 L800,80 L820,100 L840,40 L860,140 L880,90 L900,60 L920,120 L940,70 L960,110 L980,90 L1000,90"/>
+          <path class="wave-clean" d="M0,90 C60,90 60,45 120,45 C180,45 180,120 240,120 C300,120 300,60 360,60 C420,60 420,100 480,100 C540,100 540,50 600,50 C660,50 660,130 720,130 C780,130 780,70 840,70 C900,70 900,90 1000,90"/>
+        </svg>
+        <div class="readout">
+          <div><div class="num">12.7%</div><div class="lbl">Word error rate</div></div>
+          <div><div class="num">Distinction</div><div class="lbl">MSc AI, Nottingham</div></div>
+          <div><div class="num">2</div><div class="lbl">Peer-reviewed papers</div></div>
+          <div><div class="num">4+</div><div class="lbl">Data / ML internships</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="about">
+    <div class="wrap">
+      <div class="about-grid">
+        <div>
+          <p class="tick-label"><span class="n">01</span> About</p>
+          <h2 class="section-title" style="margin-bottom:24px;">From noisy data to working systems.</h2>
+          <p>I work at the intersection of <strong>machine learning research and applied data/software engineering</strong>. My dissertation, <strong>LISA</strong>, built a hybrid Mamba–GRU decoder that turns intracortical neural recordings into speech for a paralysed patient — the same core skill set (cleaning noisy signals, building pipelines, validating results rigorously) that I bring to data analytics and engineering work.</p>
+          <p>Outside research, I've shipped production-facing software: an IoT-integrated care app controlling a telepresence robot, Android apps with Firebase backends, and internal tools built with teammates. I like problems where the data is messy, the stakes are real, and the output has to be usable by someone who isn't a data scientist.</p>
+          <p>Based in <strong>Nottingham, UK</strong>. Open to Graduate ML/AI Engineer, Data Analyst/Engineer, and Software Engineer roles.</p>
+        </div>
+        <div class="facts">
+          <div class="fact"><div class="k">Education</div><div class="v">MSc Computer Science with AI (Distinction) — University of Nottingham</div></div>
+          <div class="fact"><div class="k">Core stack</div><div class="v">Python · SQL · Java · React · AWS</div></div>
+          <div class="fact"><div class="k">ML / Research</div><div class="v">PyTorch, sequence models (Mamba, GRU), NLP, statistical evaluation</div></div>
+          <div class="fact"><div class="k">Location</div><div class="v">Nottingham, UK</div></div>
+          <div class="fact"><div class="k">Languages</div><div class="v">English, Tamil</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WORK ================= -->
+  <section class="alt" id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="tick-label"><span class="n">02</span> Selected work</p>
+        <h2 class="section-title">Projects that shipped, not just notebooks.</h2>
+        <p class="section-desc">A mix of ML research and applied engineering — each one solved a concrete problem for a real user or dataset.</p>
+      </div>
+
+      <!-- Flagship -->
+      <div class="flagship">
+        <div class="flagship-visual">
+          <svg viewBox="0 0 300 120" width="100%" height="auto" aria-hidden="true">
+            <polyline points="0,60 15,20 30,95 45,35 60,80 75,15 90,100 105,45 120,70 135,25 150,90 165,50 180,60 195,30 210,85 225,20 240,95 255,40 270,70 285,55 300,60"
+              fill="none" stroke="#4d729a" stroke-width="1.2" opacity="0.5"/>
+            <path d="M0,60 C30,60 30,25 60,25 C90,25 90,85 120,85 C150,85 150,40 180,40 C210,40 210,70 240,70 C270,70 270,45 300,45"
+              fill="none" stroke="#f2a65a" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div class="flagship-body">
+          <span class="flag-tag">Flagship · MSc Dissertation</span>
+          <h3>LISA — Neural Speech Decoding</h3>
+          <div class="sub">Hybrid Mamba–GRU ensemble for intracortical BCI speech decoding</div>
+          <p class="desc">Built an end-to-end pipeline decoding intracortical neural recordings from an ALS patient (T15 dataset) into text — combining a Mamba2 state-space model with a GRU, a 4-gram KenLM language model, and Gaussian-smoothed signal preprocessing, evaluated with confidence-interval-backed statistics.</p>
+          <div class="metric-row">
+            <div class="m"><div class="num">12.7%</div><div class="lbl">Word Error Rate</div></div>
+            <div class="m"><div class="num">11.1–14.3%</div><div class="lbl">95% CI</div></div>
+            <div class="m"><div class="num">126</div><div class="lbl">Sources reviewed</div></div>
+          </div>
+          <div class="tag-row">
+            <span class="tag">PyTorch</span><span class="tag">Mamba2</span><span class="tag">GRU</span><span class="tag">KenLM</span><span class="tag">Signal Processing</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-cards">
+        <div class="card">
+          <span class="card-tag">Robotics · IoT</span>
+          <h4>Smart Care Dashboard</h4>
+          <p>Software engineering project integrating IoT devices (smart door, lamp, phone) and a Temi telepresence robot into one home-automation control dashboard.</p>
+          <div class="tag-row"><span class="tag">IoT</span><span class="tag">Dashboards</span></div>
+        </div>
+        <div class="card">
+          <span class="card-tag">Research · HRI</span>
+          <h4>Cheerbot</h4>
+          <p>Research assistant on a socially assistive robot project at the University of Nottingham, exploring human-robot interaction for wellbeing support.</p>
+          <div class="tag-row"><span class="tag">HRI</span><span class="tag">Research</span></div>
+        </div>
+        <div class="card">
+          <span class="card-tag">Android · Firebase</span>
+          <h4>Temi Dashboard App</h4>
+          <p>Card-based Android app (Java) for controlling a Temi robot — Firebase backend, QR code generation, and a built-in yoga/wellness feature.</p>
+          <div class="tag-row"><span class="tag">Java</span><span class="tag">Firebase</span></div>
+        </div>
+        <div class="card">
+          <span class="card-tag">Health Data</span>
+          <h4>Healthcare Data Analytics</h4>
+          <p>Data science internship project analysing healthcare data for disease diagnosis and prevention — from raw records to actionable insight.</p>
+          <div class="tag-row"><span class="tag">Python</span><span class="tag">Analytics</span></div>
+        </div>
+        <div class="card">
+          <span class="card-tag">Web + Android</span>
+          <h4>Wellness BINGO</h4>
+          <p>A wellness-focused BINGO web app, later ported to a native Android build, designed to nudge small healthy daily habits.</p>
+          <div class="tag-row"><span class="tag">Web</span><span class="tag">Android</span></div>
+        </div>
+        <div class="card">
+          <span class="card-tag">React</span>
+          <h4>Grocery Cost Splitter</h4>
+          <p>A React-based tracker built with a housemate to split shared grocery costs fairly and transparently between flatmates.</p>
+          <div class="tag-row"><span class="tag">React</span><span class="tag">JavaScript</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EXPERIENCE ================= -->
+  <section id="experience">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="tick-label"><span class="n">03</span> Experience</p>
+        <h2 class="section-title">Career trace, most recent first.</h2>
+      </div>
+      <div class="timeline">
+        <div class="t-item">
+          <div class="t-role">Software Engineer</div>
+          <div class="t-org">Robotics for Good CIC</div>
+          <div class="t-date">Jan – Mar 2026</div>
+          <div class="t-desc">Built the Smart Care App — integrating IoT devices and a Temi telepresence robot into a unified home-automation control dashboard.</div>
+        </div>
+        <div class="t-item">
+          <div class="t-role">Research Assistant</div>
+          <div class="t-org">University of Nottingham</div>
+          <div class="t-date">Sep – Dec 2025</div>
+          <div class="t-desc">Contributed to Cheerbot, a socially assistive robot project exploring human-robot interaction.</div>
+        </div>
+        <div class="t-item">
+          <div class="t-role">AI/BCI Research — MSc Dissertation</div>
+          <div class="t-org">University of Nottingham</div>
+          <div class="t-date">2025 – 2026</div>
+          <div class="t-desc">Designed and evaluated LISA, a hybrid Mamba–GRU neural speech decoder, achieving 12.7% WER on the T15 ALS patient dataset.</div>
+        </div>
+        <div class="t-item">
+          <div class="t-role">Data Science Intern</div>
+          <div class="t-org">Nexus Info</div>
+          <div class="t-date">Dec 2023 – Mar 2024</div>
+          <div class="t-desc">Delivered a client-facing demo project applying data science techniques to a real business use case.</div>
+        </div>
+        <div class="t-item">
+          <div class="t-role">ML / NLP Intern</div>
+          <div class="t-org">C-DAC</div>
+          <div class="t-date">Nov 2023 – Jun 2024</div>
+          <div class="t-desc">Worked across web development, NLP, and TensorFlow Quantum during an extended internship.</div>
+        </div>
+        <div class="t-item">
+          <div class="t-role">Data Science Intern</div>
+          <div class="t-org">Shiash Info Solutions</div>
+          <div class="t-date">May – Aug 2023</div>
+          <div class="t-desc">Built "Healthcare Data Analytics for Disease Diagnosis and Prevention" — an end-to-end analysis of healthcare data.</div>
+        </div>
+        <div class="t-item">
+          <div class="t-role">AWS Cloud Intern</div>
+          <div class="t-org">F13 Technologies</div>
+          <div class="t-date">Mar – Jul 2023</div>
+          <div class="t-desc">Worked hands-on with AWS cloud infrastructure and deployment practices.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SKILLS ================= -->
+  <section class="alt" id="skills">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="tick-label"><span class="n">04</span> Skills</p>
+        <h2 class="section-title">Toolkit.</h2>
+      </div>
+      <div class="skill-groups">
+        <div class="skill-group">
+          <div class="sg-title">Languages</div>
+          <ul><li>Python</li><li>SQL</li><li>Java</li><li>JavaScript</li></ul>
+        </div>
+        <div class="skill-group">
+          <div class="sg-title">ML / Data</div>
+          <ul><li>PyTorch</li><li>Sequence models (Mamba, GRU)</li><li>NLP</li><li>Statistical evaluation</li></ul>
+        </div>
+        <div class="skill-group">
+          <div class="sg-title">Platforms</div>
+          <ul><li>AWS</li><li>Firebase</li><li>Android Studio</li><li>React</li></ul>
+        </div>
+        <div class="skill-group">
+          <div class="sg-title">Practice</div>
+          <ul><li>Data pipelines</li><li>Dashboards</li><li>Full-stack delivery</li><li>Technical writing</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PUBLICATIONS ================= -->
+  <section id="publications">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="tick-label"><span class="n">05</span> Publications</p>
+        <h2 class="section-title">Peer-reviewed work.</h2>
+        <p class="section-desc">Two publications — replace the placeholders below with your exact titles and links.</p>
+      </div>
+      <div class="pub">
+        <div>
+          <p class="pub-title">[ Add IEEE publication title here ]</p>
+          <p class="pub-venue">IEEE — add conference / journal name and year</p>
+        </div>
+        <span class="pub-badge">IEEE</span>
+      </div>
+      <div class="pub">
+        <div>
+          <p class="pub-title">[ Add arXiv publication title here ]</p>
+          <p class="pub-venue">arXiv preprint — add identifier and year</p>
+        </div>
+        <span class="pub-badge">arXiv</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section>
+    <div class="wrap">
+      <div class="contact-box">
+        <h2>Let's talk data, ML, or the next build.</h2>
+        <p>Open to Graduate ML/AI Engineer, Data Analyst/Engineer, and Software Engineer roles — based in Nottingham, UK, open to relocation.</p>
+        <div class="contact-links">
+          <a class="btn btn-primary" href="mailto:vmelakia@gmail.com">vmelakia@gmail.com</a>
+          <a class="btn btn-ghost" href="#">LinkedIn ↗</a>
+          <a class="btn btn-ghost" href="#">GitHub ↗</a>
+          <a class="btn btn-ghost" href="#">Download CV ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">© 2026 Elakia Mantharachalam · Built with signal and a little noise.</div>
+</footer>
+
+</body>
+</html>
